@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Only engine-free files: Meitou.References holds reference assemblies, which cannot run in a test. -->
+    <Compile Include="../src/Book.cs" />
+    <Compile Include="../src/Loads.cs" />
+    <Compile Include="../src/Shift.cs" />
+    <Compile Include="../src/Works.cs" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="xunit.v3" Version="3.1.0" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+</Project>

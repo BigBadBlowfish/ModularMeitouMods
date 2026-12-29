@@ -1,0 +1,8 @@
+{
+  "id": "mmm.foreman",
+  "version": "0.1.0",
+  "apiVersion": 11,
+  "assemblies": ["Foreman.dll"],
+  "entry": "Foreman.ForemanMod",
+  "gameVersion": ">=0.52.0"
+}

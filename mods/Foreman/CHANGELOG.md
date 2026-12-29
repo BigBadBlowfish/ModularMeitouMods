@@ -1,0 +1,17 @@
+# Foreman
+
+## Unreleased
+
+- Roles with job priorities: make a role such as Farmer or Smith, number each kind of job from 1 (first) to 4 (last), and give the role to anybody. They
+  find the buildings themselves, a new one included. Whoever has no role keeps their own job list.
+- Exceptions: any number can be changed for one person alone, and follows the role again with a click.
+- People stay at a job for up to 1 game hour before a higher-priority one calls them away, so nobody runs back and forth. Turrets under attack, rescue and wounds
+  never wait. Setting: Hours at one job.
+- Jobs with the same number take turns, about 5 minutes each at normal speed.
+- Stone and ore are processed by the load: nobody leaves the quarry for one stone. Processing begins once a full pack is ready, at least 5, and one load
+  calls one person. The People tab says how much is there.
+- Bare rocks near your base are mined without giving them one by one. Setting: Rocks near the base. Without a base, Mine here makes a mining spot.
+- Stock limits: start making something below one number, stop at another. Each base counts its own storages.
+- A job given by hand goes before the role's jobs. The old jobs come back when the role is taken away.
+- The window opens with the Job priorities button on the Overview's Squads tab, or a key you choose. It needs the Meitou interface. Changes can
+  be made while the game is paused.
