@@ -9,9 +9,6 @@ Foreman lets you tell your people what they need to do and what to prioritize, b
 
 You can also completely ignore roles and assign priorities directly to each character. Or, you can assign a role but still override certain priorities for individual characters as you see fit. The system is designed for maximum flexibility.
 
-> **Not released yet.** Foreman is still being tested. There is nothing to download so far; the first version will be on the
-> [releases page](https://github.com/BigBadBlowfish/ModularMeitouMods/releases).
-
 ## What it does
 
 - **Roles.** You create and name these as you see fit. You give each role a set of priorities, and the characters assigned to that role follow those priorities.
@@ -72,7 +69,8 @@ Jobs your base has no building or rock for are hidden until you press **Show all
 - People only work at buildings within the game's job range, about 650 m.
 - Animals take no role.
 - A save made with Foreman also opens without it. People then keep the last job list they had, so take their roles away first if you want the old lists back.
-- Not tested in multiplayer yet.
+- **Grog Machines and Hemp Processors:** for now, give whoever works there a Large Backpack. Without a backpack, a bug in MeitouClient 0.57 and 0.58 can leave them fetching water and putting it back, and nothing gets made. It also happens without mods, and a fix is on its way ([#4436](https://github.com/VlcekM/MeitouClient/issues/4436)).
+- Not tested on Windows or in multiplayer yet.
 
 ## Problems and ideas
 

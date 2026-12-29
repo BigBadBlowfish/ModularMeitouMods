@@ -1,6 +1,8 @@
 # Foreman
 
-## Unreleased
+## 0.1.0
+
+First release.
 
 - Roles with job priorities: make a role such as Farmer or Smith, number each kind of job from 1 (first) to 4 (last), and give the role to anybody. They
   find the buildings themselves, a new one included. Whoever has no role keeps their own job list.

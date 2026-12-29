@@ -6,7 +6,7 @@ Each mod can function alone, but they are also designed to enhance each other. F
 
 | Mod | What it does | Status |
 |---|---|---|
-| [Foreman](mods/Foreman/README.md) | RimWorld-style job priorities: give people roles, and they find the jobs themselves | In testing, not released yet |
+| [Foreman](mods/Foreman/README.md) | RimWorld-style job priorities: give people roles, and they find the jobs themselves | Released |
 | Advanced Stats | A second page in the Stats window: attack speed, damage, top speed, healing and more, with a detailed breakdown of everything influencing it | In development |
 | Coup De Grace | Finish off downed enemies and neutrals from the right-click menu. The tough ones may wake up and fight | In development |
 | Energy & Fatigue | Characters get tired and have to sleep: in beds, in bedrolls on the road, or on the ground | In development |

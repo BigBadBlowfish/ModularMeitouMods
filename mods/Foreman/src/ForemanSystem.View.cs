@@ -74,7 +74,9 @@ sealed partial class ForemanSystem
 
         if (!Orders.Has(cold, CharacterOrders.Jobs)) return "Jobs are switched off";
         if (cold.Jobs.Count == 0) return _waits.TryGetValue(person.Id, out var lone) ? $"Idle. {lone.Text}" : "Nothing here to do";
-        if (cold.Running is { Implicit: false }) return "Busy: an order, a meal or a fight";
+        // What was started last stays in Running after it has ended, so somebody who stands idle after a fight is not busy.
+        bool idle = (Meitou.Simulation.Movement.CharacterTask)world.Characters.Next[slot].Task == Meitou.Simulation.Movement.CharacterTask.Idle;
+        if (!idle && cold.Running is { Implicit: false }) return "Busy: an order, a meal or a fight";
 
         // The most important work with a reason says most.
         var stuck = cold.StuckJobs?.For(cold.Jobs) ?? [];
