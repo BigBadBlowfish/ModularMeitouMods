@@ -87,6 +87,12 @@ static class ForemanConsole
         });
         c.AddConsoleCommand("fm-hours", "fm-hours <hours>", "test aid: game hours pass for the time people stay at a job only", ctx =>
             ctx.Arguments.Count == 1 && Number(ctx.Arguments[0], out float hours) && hours > 0 ? Send(ctx, new PassHours(hours) { Tick = ctx.Tick }) : "usage: fm-hours <hours>");
+        c.AddConsoleCommand("fm-jobs", "fm-jobs c:<number>.<number>", "test aid: the job list of anybody of your faction, also of those you do not lead", ctx =>
+            ctx.Arguments.Count == 1 && view.Lists.FirstOrDefault(l => $"c:{l.Key}" == ctx.Arguments[0]).Value is { } list ? list : "usage: fm-jobs c:<number>.<number>");
+        c.AddConsoleCommand("fm-led", "fm-led c:<number>.<number> yes|no", "test aid: you lead this one's squad, or no longer do, as when another mod runs it", ctx =>
+            ctx.Arguments is [var who, "yes" or "no"] && who.StartsWith("c:", StringComparison.Ordinal) && who[2..].Split('.') is [var slot, var generation]
+                && int.TryParse(slot, out int s) && int.TryParse(generation, out int g)
+                ? Send(ctx, new LeadSquad(new(s, g), ctx.Arguments[1] == "yes") { Tick = ctx.Tick }) : "usage: fm-led c:<number>.<number> yes|no");
         c.AddConsoleCommand("fm-build", "fm-build <building id> <meters east> <meters south>", "test aid: a finished building of yours, seen from the first of your people", ctx =>
             ctx.Arguments.Count == 3 && Number(ctx.Arguments[1], out float x) && Number(ctx.Arguments[2], out float z)
                 ? Send(ctx, new BuildAt(ctx.Arguments[0], new Vector2(x, z) * Tuning.UnitsPerMetre) { Tick = ctx.Tick }) : "usage: fm-build <building id> <meters east> <meters south>");

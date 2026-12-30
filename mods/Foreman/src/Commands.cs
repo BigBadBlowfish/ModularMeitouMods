@@ -47,6 +47,11 @@ public sealed record RemoveSpot(int Spot) : SimCommand, IPausedCommand;
 public sealed record PassHours(double Hours) : SimCommand;
 
 /// <summary>
+/// Test aid (console <c>fm-led</c>): the player leads this one's squad, or no longer does.
+/// </summary>
+public sealed record LeadSquad(CharacterId Who, bool On) : SimCommand;
+
+/// <summary>
 /// Test aid (console <c>fm-build</c>): a finished building of the player's, this far from the first of their people.
 /// </summary>
 public sealed record BuildAt(string Record, Vector2 Offset) : SimCommand;

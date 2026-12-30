@@ -3,6 +3,7 @@ using Meitou.Data.Gameplay.Bodies;
 using Meitou.Simulation;
 using Meitou.Simulation.Ai;
 using Meitou.Simulation.Construction;
+using Meitou.Simulation.Factions;
 using Meitou.Simulation.Player;
 using Meitou.Simulation.Production;
 
@@ -20,11 +21,11 @@ sealed partial class ForemanSystem
         var table = world.Characters;
         for (int i = 0; i < table.Count; i++)
         {
-            if (!table.Next[i].Alive || table.Cold(i) is not { } c || !IsWorker(world, c)) continue;
+            if (!table.Next[i].Alive || table.Cold(i) is not { } c || !IsOwn(world, c)) continue;
 
             var id = table.IdOf(i);
-            people.Add(LineOf(world, i, id, c));
             lists[id] = ListOf(world, i, c);
+            if (IsWorker(world, c)) people.Add(LineOf(world, i, id, c));
         }
 
         HashSet<string> places = [.. _survey.Places.Select(p => p.Work)];
@@ -141,6 +142,23 @@ sealed partial class ForemanSystem
             world.Defer(new DebugPlacePlayerBuildings([new PlannedBuilding(build.Record, at, Quaternion.Identity)]) { Tick = world.Tick + 1 });
             return;
         }
+    }
+
+    /// <summary>
+    /// Whoever the player shall not lead gets a squad of their own first: the player's last squad stays led.
+    /// </summary>
+    void Lead(World world, LeadSquad lead)
+    {
+        if (!world.Characters.TryResolveNext(lead.Who, out int slot) || world.Characters.Cold(slot) is not { } c || !IsOwn(world, c)) return;
+
+        int squad = c.SquadId;
+        if (!lead.On)
+        {
+            squad = SquadManagement.NewSquad(world, population.Db, world.Characters.Next[slot].Position, "Away").Id;
+            world.Defer(new MoveToSquadCommand(lead.Who, squad) { Tick = world.Tick + 1 });
+        }
+
+        world.Defer(new SetSquadAutonomy(squad, !lead.On, Independent: !lead.On) { Tick = world.Tick + 2 });
     }
 
     void Store(StoreGoods store)

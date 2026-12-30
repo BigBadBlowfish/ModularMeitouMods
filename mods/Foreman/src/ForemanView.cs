@@ -37,7 +37,7 @@ sealed class ForemanView
     volatile ForemanData _now = ForemanData.Empty;
 
     /// <summary>
-    /// The job lists with what stops each job, for the console.
+    /// The job lists with what stops each job, for the console; also of those the player does not lead.
     /// </summary>
     public volatile IReadOnlyDictionary<CharacterId, string> Lists = new Dictionary<CharacterId, string>();
 

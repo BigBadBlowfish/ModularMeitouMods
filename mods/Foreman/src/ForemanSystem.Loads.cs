@@ -14,7 +14,7 @@ sealed partial class ForemanSystem
     readonly Dictionary<ulong, (string Item, string Text)> _waits = [];
 
     /// <summary>
-    /// Notes where somebody digs now, whoever gave them the job.
+    /// Notes where somebody digs now, whoever gave them the job and whoever leads them.
     /// </summary>
     void NoteDigging(World world)
     {
@@ -26,7 +26,7 @@ sealed partial class ForemanSystem
         HashSet<(int Base, string Item)> dug = [];
         var table = world.Characters;
         for (int i = 0; i < table.Count && digs.Count > 0; i++)
-            if (table.Next[i].Alive && table.Cold(i) is { } c && IsWorker(world, c) && Running(world, i, c)?.Site is { } site && digs.TryGetValue(site, out var at))
+            if (table.Next[i].Alive && table.Cold(i) is { } c && IsOwn(world, c) && Running(world, i, c)?.Site is { } site && digs.TryGetValue(site, out var at))
                 dug.Add((at.Base, at.Makes!));
 
         HashSet<(int Base, string Item)> known = [.. digs.Values.Select(p => (p.Base, p.Makes!))];

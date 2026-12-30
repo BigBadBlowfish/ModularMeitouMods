@@ -117,6 +117,9 @@ sealed partial class ForemanSystem(ForemanSettings settings, ForemanView view, P
             case PassHours pass:
                 _passed += Math.Max(pass.Hours, 0);
                 break;
+            case LeadSquad lead:
+                Lead(world, lead);
+                return;
             case BuildAt build:
                 Build(world, build);
                 return;
@@ -150,9 +153,10 @@ sealed partial class ForemanSystem(ForemanSettings settings, ForemanView view, P
         var table = world.Characters;
         for (int i = 0; i < table.Count; i++)
         {
-            if (!table.Next[i].Alive || table.Cold(i) is not { } c || !IsWorker(world, c)) continue;
+            if (!table.Next[i].Alive || table.Cold(i) is not { } c || !IsOwn(world, c)) continue;
             if (c.LastingId.IsNone || !_book.People.TryGetValue(c.LastingId.Value, out var person)) continue;
-            if (_all || _stale.Contains(person.Id) || IsTurn(world, Tuning.LookEverySeconds, i)) Look(world, i, c, person);
+            if (!IsWorker(world, c)) StepBack(world, i, c, person);
+            else if (_all || _stale.Contains(person.Id) || IsTurn(world, Tuning.LookEverySeconds, i)) Look(world, i, c, person);
         }
 
         bool changed = _all;
@@ -192,7 +196,12 @@ sealed partial class ForemanSystem(ForemanSettings settings, ForemanView view, P
     /// <summary>
     /// The host's people; animals get no base work from the game. Other players' people are their own affair.
     /// </summary>
-    static bool IsWorker(World world, CharacterCold c) => c.IsPlayer && c.Faction == world.Players.Factions[0].Index && !SquadRegistry.IsAnimal(c);
+    static bool IsOwn(World world, CharacterCold c) => c.IsPlayer && c.Faction == world.Players.Factions[0].Index && !SquadRegistry.IsAnimal(c);
+
+    /// <summary>
+    /// Whether this one can have a role: one of the host's people, in a squad the player leads. Another mod runs the others, such as a town's residents.
+    /// </summary>
+    static bool IsWorker(World world, CharacterCold c) => IsOwn(world, c) && world.Squads.Find(c.SquadId) is not { Independent: true };
 
     Person? PersonOf(World world, CharacterId who) =>
         world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot) is { } c && IsWorker(world, c)
@@ -270,17 +279,49 @@ sealed partial class ForemanSystem(ForemanSettings settings, ForemanView view, P
     }
 
     /// <summary>
-    /// The old base jobs go aside. What the mod knows nothing of stays: Follow, Bodyguard, another mod's job.
+    /// The old base jobs go aside, with those from before they left the player's squads if they did. What the mod knows nothing of stays: Follow,
+    /// Bodyguard, another mod's job.
     /// </summary>
     void TakeOver(Person person, CharacterCold cold)
     {
         person.Managed = true;
         person.Given.Clear();
-        person.Aside.Clear();
         foreach (var job in cold.Jobs)
-            if (Jobs.IsWork(job)) person.Aside.Add(new((int)job.Type, job.Site));
+            if (Jobs.IsWork(job) && new JobKey((int)job.Type, job.Site) is var old && !person.Aside.Contains(old)) person.Aside.Add(old);
 
         log($"{cold.Name}: {person.Aside.Count} old jobs put aside");
+    }
+
+    /// <summary>
+    /// The player leads this one no longer: the list loses the mod's entries, and the role and the old jobs wait for the return. Whoever lost the role
+    /// meanwhile is forgotten.
+    /// </summary>
+    void StepBack(World world, int slot, CharacterCold cold, Person person)
+    {
+        if (person.Managed)
+        {
+            // After a load the mod's entries are not known, and whoever runs this one may have written the list.
+            if (_written.TryGetValue(person.Id, out var written))
+                Write(world, slot, cold, [.. cold.Jobs.Where(j => !Jobs.IsWork(j) || !written.Mine.ContainsKey(Jobs.KeyOf(j)))], null);
+
+            log($"{cold.Name}: no longer in a squad of the player's");
+            person.Managed = false;
+            person.Given.Clear();
+            Rest(person);
+        }
+
+        if (!person.WantsManaging) _book.People.Remove(person.Id);
+    }
+
+    /// <summary>
+    /// Forgets what somebody was at, so that nobody waits for them.
+    /// </summary>
+    void Rest(Person person)
+    {
+        person.Shift.Clear();
+        person.Load.Clear();
+        _waits.Remove(person.Id);
+        _written.Remove(person.Id);
     }
 
     void LetGo(World world, int slot, CharacterCold cold, Person person)
@@ -299,10 +340,7 @@ sealed partial class ForemanSystem(ForemanSettings settings, ForemanView view, P
         person.Managed = false;
         person.Given.Clear();
         person.Aside.Clear();
-        person.Shift.Clear();
-        person.Load.Clear();
-        _waits.Remove(person.Id);
-        _written.Remove(person.Id);
+        Rest(person);
         _book.People.Remove(person.Id);
     }
 

@@ -1,5 +1,10 @@
 # Foreman
 
+## 0.1.1
+
+- Works beside Fiefdom: people in squads you do not lead, such as a town's residents, no longer show in the People tab, and Foreman leaves their job lists alone.
+- Somebody with a role who settles in a town stops following it, and picks it up again when they rejoin your squad.
+
 ## 0.1.0
 
 First release.
