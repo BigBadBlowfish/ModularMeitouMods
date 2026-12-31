@@ -24,6 +24,11 @@ static class Tuning
 
     public const float CountEverySeconds = 1;
 
+    /// <summary>
+    /// Game hours without a shift after which somebody no longer counts as a town's worker: the town does not say when the job is taken away.
+    /// </summary>
+    public const double TownHours = 48;
+
     public const float SpotRadius = 50 * UnitsPerMetre;
 
     /// <summary>

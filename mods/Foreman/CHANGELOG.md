@@ -1,5 +1,12 @@
 # Foreman
 
+## 0.2.0
+
+- **If you use Fiefdom, put Foreman below it in the mod list** (or press Arrange in the launcher). Above it, the game no longer loads Foreman.
+- Residents of a Fiefdom town can follow roles: give them the new job Foreman on Fiefdom's Work tab, then a role in the People tab. Fiefdom keeps their
+  shifts, meals and wages. Needs Fiefdom 1.3.0 or later. Other residents are left alone, as before.
+- The X of the Job priorities window no longer adds a squad when it lies over the Add Squad button, and works wherever the window is dragged.
+
 ## 0.1.1
 
 - Works beside Fiefdom: people in squads you do not lead, such as a town's residents, no longer show in the People tab, and Foreman leaves their job lists alone.

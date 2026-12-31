@@ -25,7 +25,7 @@ sealed partial class ForemanSystem
 
             var id = table.IdOf(i);
             lists[id] = ListOf(world, i, c);
-            if (IsWorker(world, c)) people.Add(LineOf(world, i, id, c));
+            if (CanHaveRole(world, c)) people.Add(LineOf(world, i, id, c));
         }
 
         HashSet<string> places = [.. _survey.Places.Select(p => p.Work)];
@@ -49,14 +49,12 @@ sealed partial class ForemanSystem
 
     PersonLine LineOf(World world, int slot, CharacterId id, CharacterCold cold)
     {
-        var person = c(cold);
+        var person = KnownOf(cold);
         var role = person is null ? null : _book.RoleOf(person.Role);
         return new(id, cold.Name, role?.Id ?? 0, role?.Name ?? "", DoingOf(world, slot, cold, person),
             [.. Works.All.Select(w => person is null ? Works.Never : _book.PriorityOf(person, w.Id))],
             [.. Works.All.Select(w => person?.Own.ContainsKey(w.Id) ?? false)],
-            [.. Works.All.Select(w => w.Stat > 0 && cold.Stats is { } stats ? (int)stats[(StatsEnumerated)w.Stat] : -1)]);
-
-        Person? c(CharacterCold of) => of.LastingId.IsNone ? null : _book.People.GetValueOrDefault(of.LastingId.Value);
+            [.. Works.All.Select(w => w.Stat > 0 && cold.Stats is { } stats ? (int)stats[(StatsEnumerated)w.Stat] : -1)], person?.InTown is not null);
     }
 
     /// <summary>
@@ -64,6 +62,12 @@ sealed partial class ForemanSystem
     /// </summary>
     string DoingOf(World world, int slot, CharacterCold cold, Person? person)
     {
+        if (person?.InTown is not null)
+        {
+            if (!person.WantsManaging) return "Needs a role";
+            if (!IsOnShift(cold)) return "Off shift";
+        }
+
         if (person is not { WantsManaging: true }) return "Own job list";
         if (!person.Managed) return "Starts when the game runs";
         if (Running(world, slot, cold) is { } job)
@@ -135,7 +139,7 @@ sealed partial class ForemanSystem
     {
         for (int i = 0; i < world.Characters.Count; i++)
         {
-            if (world.Characters.Cold(i) is not { } c || !IsWorker(world, c)) continue;
+            if (world.Characters.Cold(i) is not { } c || !IsLed(world, c)) continue;
 
             var at = world.Characters.Next[i].Position + new Vector3(build.Offset.X, 0, build.Offset.Y);
             at.Y = world.Walkability.GroundHeight(at.X, at.Z);
@@ -159,6 +163,24 @@ sealed partial class ForemanSystem
         }
 
         world.Defer(new SetSquadAutonomy(squad, !lead.On, Independent: !lead.On) { Tick = world.Tick + 2 });
+    }
+
+    void SetShift(World world, TownShift shift)
+    {
+        if (!world.Characters.TryResolveNext(shift.Who, out int slot) || world.Characters.Cold(slot) is not { } c || !IsOwn(world, c)) return;
+
+        world.LastingIds.GetOrGive(shift.Who);
+        if (!shift.On)
+        {
+            int at = c.Jobs.FindIndex(j => j.Type == TownRow);
+            if (at >= 0) world.Defer(new RemoveJob(shift.Who, at) { Tick = world.Tick + 1 });
+        }
+        else if (!IsOnShift(c))
+        {
+            c.Jobs.Add(new(TownRow, ""));
+            c.Orders |= CharacterOrders.Jobs;
+            DecisionSystem.Request(c);
+        }
     }
 
     void Store(StoreGoods store)

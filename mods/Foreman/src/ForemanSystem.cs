@@ -34,6 +34,11 @@ sealed partial class ForemanSystem(ForemanSettings settings, ForemanView view, P
         public string? At;
     }
 
+    /// <summary>
+    /// The job a town gives those who follow a role. Nobody works at it: while it is on the list, they are on shift (specs/004).
+    /// </summary>
+    internal const TaskType TownRow = (TaskType)47400;
+
     readonly Book _book = new();
     readonly Survey _survey = new(population);
     readonly Dictionary<ulong, Written> _written = [];
@@ -120,6 +125,9 @@ sealed partial class ForemanSystem(ForemanSettings settings, ForemanView view, P
             case LeadSquad lead:
                 Lead(world, lead);
                 return;
+            case TownShift shift:
+                SetShift(world, shift);
+                return;
             case BuildAt build:
                 Build(world, build);
                 return;
@@ -154,7 +162,10 @@ sealed partial class ForemanSystem(ForemanSettings settings, ForemanView view, P
         for (int i = 0; i < table.Count; i++)
         {
             if (!table.Next[i].Alive || table.Cold(i) is not { } c || !IsOwn(world, c)) continue;
-            if (c.LastingId.IsNone || !_book.People.TryGetValue(c.LastingId.Value, out var person)) continue;
+            if (c.LastingId.IsNone) continue;
+
+            NoteTown(world, c);
+            if (!_book.People.TryGetValue(c.LastingId.Value, out var person)) continue;
             if (!IsWorker(world, c)) StepBack(world, i, c, person);
             else if (_all || _stale.Contains(person.Id) || IsTurn(world, Tuning.LookEverySeconds, i)) Look(world, i, c, person);
         }
@@ -199,12 +210,44 @@ sealed partial class ForemanSystem(ForemanSettings settings, ForemanView view, P
     static bool IsOwn(World world, CharacterCold c) => c.IsPlayer && c.Faction == world.Players.Factions[0].Index && !SquadRegistry.IsAnimal(c);
 
     /// <summary>
-    /// Whether this one can have a role: one of the host's people, in a squad the player leads. Another mod runs the others, such as a town's residents.
+    /// One of the host's people in a squad the player leads. Another mod runs the others, such as a town's residents.
     /// </summary>
-    static bool IsWorker(World world, CharacterCold c) => IsOwn(world, c) && world.Squads.Find(c.SquadId) is not { Independent: true };
+    static bool IsLed(World world, CharacterCold c) => IsOwn(world, c) && world.Squads.Find(c.SquadId) is not { Independent: true };
+
+    /// <summary>
+    /// Whether the mod may write this one's list now: they are led by the player, or on shift for a town.
+    /// </summary>
+    static bool IsWorker(World world, CharacterCold c) => IsLed(world, c) || IsOwn(world, c) && IsOnShift(c);
+
+    static bool IsOnShift(CharacterCold c) => c.Jobs.Exists(j => j.Type == TownRow);
+
+    /// <summary>
+    /// Whether this one can have a role: a town's worker keeps it off shift.
+    /// </summary>
+    bool CanHaveRole(World world, CharacterCold c) => IsWorker(world, c) || IsOwn(world, c) && KnownOf(c)?.InTown is not null;
+
+    Person? KnownOf(CharacterCold c) => c.LastingId.IsNone ? null : _book.People.GetValueOrDefault(c.LastingId.Value);
+
+    /// <summary>
+    /// Keeps track of who works for a town. Back in the player's squad, or long without a shift, they no longer do.
+    /// </summary>
+    void NoteTown(World world, CharacterCold c)
+    {
+        if (!IsLed(world, c) && IsOnShift(c))
+        {
+            _book.PersonOf(c.LastingId.Value).InTown = Now(world);
+            return;
+        }
+
+        if (KnownOf(c) is not { InTown: { } last } person || !IsLed(world, c) && Now(world) - last < Tuning.TownHours) return;
+
+        person.InTown = null;
+        // The role was taken away in town: the old jobs from before it are forgotten, as when a role is deleted meanwhile.
+        if (person.IsBlank) _book.People.Remove(person.Id);
+    }
 
     Person? PersonOf(World world, CharacterId who) =>
-        world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot) is { } c && IsWorker(world, c)
+        world.Characters.TryResolveNext(who, out int slot) && world.Characters.Cold(slot) is { } c && CanHaveRole(world, c)
             ? _book.PersonOf(world.LastingIds.GetOrGive(who).Value) : null;
 
     /// <summary>
@@ -286,7 +329,8 @@ sealed partial class ForemanSystem(ForemanSettings settings, ForemanView view, P
     {
         person.Managed = true;
         person.Given.Clear();
-        foreach (var job in cold.Jobs)
+        // In a town the old jobs are the town's.
+        foreach (var job in person.InTown is null ? cold.Jobs : [])
             if (Jobs.IsWork(job) && new JobKey((int)job.Type, job.Site) is var old && !person.Aside.Contains(old)) person.Aside.Add(old);
 
         log($"{cold.Name}: {person.Aside.Count} old jobs put aside");
@@ -303,14 +347,17 @@ sealed partial class ForemanSystem(ForemanSettings settings, ForemanView view, P
             // After a load the mod's entries are not known, and whoever runs this one may have written the list.
             if (_written.TryGetValue(person.Id, out var written))
                 Write(world, slot, cold, [.. cold.Jobs.Where(j => !Jobs.IsWork(j) || !written.Mine.ContainsKey(Jobs.KeyOf(j)))], null);
+            // A town clears only some kinds of jobs when a shift ends, and gives its own again.
+            else if (person.InTown is not null)
+                Write(world, slot, cold, [.. cold.Jobs.Where(j => !Jobs.IsWork(j))], null);
 
-            log($"{cold.Name}: no longer in a squad of the player's");
+            log(person.InTown is null ? $"{cold.Name}: no longer in a squad of the player's" : $"{cold.Name}: off shift");
             person.Managed = false;
             person.Given.Clear();
             Rest(person);
         }
 
-        if (!person.WantsManaging) _book.People.Remove(person.Id);
+        if (!person.WantsManaging && person.InTown is null) _book.People.Remove(person.Id);
     }
 
     /// <summary>
@@ -326,6 +373,13 @@ sealed partial class ForemanSystem(ForemanSettings settings, ForemanView view, P
 
     void LetGo(World world, int slot, CharacterCold cold, Person person)
     {
+        if (person.InTown is not null)
+        {
+            // Jobs put aside are from their time in the player's squads and no business of the town's.
+            StepBack(world, slot, cold, person);
+            return;
+        }
+
         _written.TryGetValue(person.Id, out var written);
         List<PermaJob> list = KeepGiven(cold, person, written);
         HashSet<JobKey> listed = [.. list.Select(Jobs.KeyOf)];
@@ -431,6 +485,9 @@ sealed partial class ForemanSystem(ForemanSettings settings, ForemanView view, P
         cold.Jobs.Clear();
         cold.Jobs.AddRange(list);
         DecisionSystem.Request(cold);
+        // A resident has a mind of their own, whose goal, such as a stroll, goes before the list until it is asked to choose afresh. The game does the
+        // same when it adds a job.
+        if (!IsLed(world, cold)) cold.Ai?.AskReplan();
     }
 
     #endregion

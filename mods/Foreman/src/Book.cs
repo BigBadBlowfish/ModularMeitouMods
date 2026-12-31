@@ -55,6 +55,11 @@ sealed class Person(ulong id)
     /// </summary>
     public List<JobKey> Aside { get; } = [];
 
+    /// <summary>
+    /// The hour a town they live in last had them on shift as a Foreman worker; null for the player's own people.
+    /// </summary>
+    public double? InTown { get; set; }
+
     public Shift Shift { get; } = new();
     public Load Load { get; } = new();
 
@@ -102,9 +107,9 @@ readonly record struct Spot(int Id, float X, float Y, float Z);
 sealed class Book
 {
     /// <summary>
-    /// 2: loads.
+    /// 2: loads. 3: a town's workers.
     /// </summary>
-    const byte Version = 2;
+    const byte Version = 3;
 
     public List<Role> Roles { get; } = [];
     public SortedDictionary<ulong, Person> People { get; } = [];
@@ -303,6 +308,7 @@ sealed class Book
             WriteJobs(w, person.Aside);
             person.Shift.Write(w);
             person.Load.Write(w);
+            w.Write(person.InTown ?? -1);
         }
 
         w.Write(Limits.Count);
@@ -374,6 +380,7 @@ sealed class Book
             ReadJobs(r, person.Aside);
             person.Shift.Read(r);
             if (version >= 2) person.Load.Read(r);
+            if (version >= 3 && r.ReadDouble() is >= 0 and var hour) person.InTown = hour;
         }
 
         for (int left = r.ReadInt32(); left > 0; left--) Limits[r.ReadString()] = new(r.ReadInt32(), r.ReadInt32());

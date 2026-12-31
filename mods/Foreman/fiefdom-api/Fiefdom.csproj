@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Only for the compiler: the part of Fiefdom's public API that FiefdomLink uses (Fiefdom 1.3.0, public domain). Never shipped; the game gives the
+       mod the real Fiefdom.dll, which it finds by this assembly name. -->
+  <PropertyGroup>
+    <AssemblyName>Fiefdom</AssemblyName>
+    <RootNamespace>Fiefdom</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Meitou.References" Version="$(MeitouOldestVersion)" />
+  </ItemGroup>
+</Project>

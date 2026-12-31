@@ -52,6 +52,11 @@ public sealed record PassHours(double Hours) : SimCommand;
 public sealed record LeadSquad(CharacterId Who, bool On) : SimCommand;
 
 /// <summary>
+/// Test aid (console <c>fm-shift</c>): what Fiefdom does with the job list when a shift begins and ends.
+/// </summary>
+public sealed record TownShift(CharacterId Who, bool On) : SimCommand;
+
+/// <summary>
 /// Test aid (console <c>fm-build</c>): a finished building of the player's, this far from the first of their people.
 /// </summary>
 public sealed record BuildAt(string Record, Vector2 Offset) : SimCommand;

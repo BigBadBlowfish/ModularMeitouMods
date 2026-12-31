@@ -1,5 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
     <PackageReference Include="Meitou.References" Version="$(MeitouOldestVersion)" />
+    <!-- Optional at run time: only FiefdomLink names its types, and the game loads the real one. -->
+    <ProjectReference Include="../fiefdom-api/Fiefdom.csproj" Private="false" />
   </ItemGroup>
 </Project>

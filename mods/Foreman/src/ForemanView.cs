@@ -8,9 +8,9 @@ namespace Foreman;
 sealed record RoleLine(int Id, string Name, IReadOnlyList<int> Priorities, int People);
 
 /// <summary>
-/// <see cref="Own"/> tells which priorities are set for this one alone, <see cref="Skills"/> the skill for each work (-1 for none).
+/// <see cref="Own"/> tells which priorities are set for this one alone, <see cref="Skills"/> the skill for each work (-1 for none), <see cref="InTown"/> a town's worker.
 /// </summary>
-sealed record PersonLine(CharacterId Id, string Name, int Role, string RoleName, string Doing, IReadOnlyList<int> Priorities, IReadOnlyList<bool> Own, IReadOnlyList<int> Skills)
+sealed record PersonLine(CharacterId Id, string Name, int Role, string RoleName, string Doing, IReadOnlyList<int> Priorities, IReadOnlyList<bool> Own, IReadOnlyList<int> Skills, bool InTown)
 {
     public int Exceptions => Own.Count(o => o);
 }

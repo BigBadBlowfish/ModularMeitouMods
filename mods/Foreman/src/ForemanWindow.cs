@@ -196,7 +196,8 @@ sealed class ForemanWindow(ForemanView view, NameBox naming, Func<long> tick)
         float unit = ui.Scale;
         if (picked) ui.Fill(row, new(1, 1, 1, 0.06f));
         if (ui.ImageButton($"pick-{person.Id}", row with { Width = 170 * unit }, Blank) == MeitouClick.Left) _person = person.Id;
-        ui.Text(ui.FitText(person.Name, 160 * unit), row.X + 6 * unit, row.Y + 6 * unit);
+        ui.Text(ui.FitText(person.Name, (person.InTown ? 126 : 160) * unit), row.X + 6 * unit, row.Y + 6 * unit);
+        if (person.InTown) ui.Text("town", row.X + 138 * unit, row.Y + 7 * unit, 11, Muted);
 
         var box = new UiRect(row.X + 176 * unit, row.Y + 2 * unit, 130 * unit, row.Height - 4 * unit);
         ui.Fill(box, Cell, 3, Muted);

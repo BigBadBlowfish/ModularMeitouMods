@@ -52,13 +52,13 @@ static class ForemanConsole
         });
         c.AddConsoleCommand("fm-list", "fm-list [<character>]", "what they do, their priorities and their job list; alone: everybody", ctx =>
         {
-            if (ctx.Arguments.Count == 0) return string.Join("; ", view.Now.People.Select(p => $"{p.Name} (c:{p.Id}), {(p.Role == 0 ? "no role" : p.RoleName)}: {p.Doing}"));
+            if (ctx.Arguments.Count == 0) return string.Join("; ", view.Now.People.Select(p => $"{p.Name} (c:{p.Id}), {(p.Role == 0 ? "no role" : p.RoleName)}{(p.InTown ? ", town" : "")}: {p.Doing}"));
             if (ctx.Arguments.Count != 1) return "usage: fm-list [<character>]";
             if (PersonNamed(view, ctx.Arguments[0]) is not { } person) return "nobody of yours has that name";
 
             string priorities = string.Join(" ", Works.All.Select((w, i) => (w.Id, Priority: person.Priorities[i], Own: person.Own[i])).Where(w => w.Priority > 0 || w.Own)
                 .Select(w => $"{w.Id}={w.Priority}{(w.Own ? "*" : "")}"));
-            return $"{person.Name}, {(person.Role == 0 ? "no role" : person.RoleName)}. Now: {person.Doing}. Priorities: {priorities}. List: {view.Lists.GetValueOrDefault(person.Id, "none")}";
+            return $"{person.Name}, {(person.Role == 0 ? "no role" : person.RoleName)}{(person.InTown ? ", town" : "")}. Now: {person.Doing}. Priorities: {priorities}. List: {view.Lists.GetValueOrDefault(person.Id, "none")}";
         });
         c.AddConsoleCommand("fm-places", "fm-places", "the buildings and rocks the mod knows, with their job", _ =>
             view.Places.Count == 0 ? "none" : string.Join("; ", view.Places));
@@ -90,9 +90,11 @@ static class ForemanConsole
         c.AddConsoleCommand("fm-jobs", "fm-jobs c:<number>.<number>", "test aid: the job list of anybody of your faction, also of those you do not lead", ctx =>
             ctx.Arguments.Count == 1 && view.Lists.FirstOrDefault(l => $"c:{l.Key}" == ctx.Arguments[0]).Value is { } list ? list : "usage: fm-jobs c:<number>.<number>");
         c.AddConsoleCommand("fm-led", "fm-led c:<number>.<number> yes|no", "test aid: you lead this one's squad, or no longer do, as when another mod runs it", ctx =>
-            ctx.Arguments is [var who, "yes" or "no"] && who.StartsWith("c:", StringComparison.Ordinal) && who[2..].Split('.') is [var slot, var generation]
-                && int.TryParse(slot, out int s) && int.TryParse(generation, out int g)
-                ? Send(ctx, new LeadSquad(new(s, g), ctx.Arguments[1] == "yes") { Tick = ctx.Tick }) : "usage: fm-led c:<number>.<number> yes|no");
+            ctx.Arguments is [var who, "yes" or "no"] && IdOf(who) is { } id
+                ? Send(ctx, new LeadSquad(id, ctx.Arguments[1] == "yes") { Tick = ctx.Tick }) : "usage: fm-led c:<number>.<number> yes|no");
+        c.AddConsoleCommand("fm-shift", "fm-shift c:<number>.<number> on|off", "test aid: a town has this one on shift as a Foreman worker, or no longer", ctx =>
+            ctx.Arguments is [var who, "on" or "off"] && IdOf(who) is { } id
+                ? Send(ctx, new TownShift(id, ctx.Arguments[1] == "on") { Tick = ctx.Tick }) : "usage: fm-shift c:<number>.<number> on|off");
         c.AddConsoleCommand("fm-build", "fm-build <building id> <meters east> <meters south>", "test aid: a finished building of yours, seen from the first of your people", ctx =>
             ctx.Arguments.Count == 3 && Number(ctx.Arguments[1], out float x) && Number(ctx.Arguments[2], out float z)
                 ? Send(ctx, new BuildAt(ctx.Arguments[0], new Vector2(x, z) * Tuning.UnitsPerMetre) { Tick = ctx.Tick }) : "usage: fm-build <building id> <meters east> <meters south>");
@@ -122,6 +124,10 @@ static class ForemanConsole
     /// </summary>
     static PersonLine? PersonNamed(ForemanView view, string name) =>
         view.Now.People.FirstOrDefault(p => p.Name.Equals(name, StringComparison.OrdinalIgnoreCase) || $"c:{p.Id}" == name);
+
+    static CharacterId? IdOf(string text) =>
+        text.StartsWith("c:", StringComparison.Ordinal) && text[2..].Split('.') is [var slot, var generation] && int.TryParse(slot, out int s) && int.TryParse(generation, out int g)
+            ? new(s, g) : null;
 
     static bool Number(string text, out float value) => float.TryParse(text, NumberStyles.Float, CultureInfo.InvariantCulture, out value) && float.IsFinite(value);
 }

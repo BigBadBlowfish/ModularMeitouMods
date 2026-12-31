@@ -126,6 +126,7 @@ public class BookTests
         book.Give(ruka, role.Id);
         book.SetOwn(ruka, "cook", 3);
         ruka.Managed = true;
+        ruka.InTown = 12.5;
         ruka.Given.Add(new(87, "site"));
         ruka.Aside.Add(new(45, null));
         ruka.Shift.See("stone", false, 3, 1);
@@ -139,9 +140,26 @@ public class BookTests
         Assert.Equal(bytes, Saved(again));
         Assert.Equal(2, again.RoleOf(role.Id)!.Priorities["sleep"]);
         Assert.Equal((new JobKey(87, "site"), new JobKey(45, null)), (again.People[7].Given[0], again.People[7].Aside[0]));
+        Assert.Equal(12.5, again.People[7].InTown);
         Assert.Equal(("farm", 4d, 4d), (again.People[7].Shift.Work, again.People[7].Shift.Since, again.People[7].Shift.LeftAt("stone")));
         Assert.Contains((1, Works.RawIron), again.Paused);
         Assert.Equal(new Spot(2, 0, 0, 0), again.AddSpot(0, 0, 0));
+    }
+
+    [Fact]
+    public void A_save_of_0_1_1_is_read_and_nobody_in_it_works_for_a_town()
+    {
+        var book = new Book();
+        var ruka = book.PersonOf(7);
+        book.Give(ruka, book.AddRole("Farmer").Id);
+        Assert.Null(Loaded(Saved(book)).People[7].InTown);
+
+        // Version 2 lacks the last eight bytes of a person; four empty lists follow.
+        byte[] now = Saved(book), old = [2, .. now[1..^24], .. now[^16..]];
+        var again = Loaded(old);
+        Assert.False(again.IsLater);
+        Assert.Equal((1, null), (again.People[7].Role, again.People[7].InTown));
+        Assert.Equal(now, Saved(again));
     }
 
     [Fact]

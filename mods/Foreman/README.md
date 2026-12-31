@@ -69,7 +69,7 @@ Jobs your base has no building or rock for are hidden until you press **Show all
 - People only work at buildings within the game's job range, about 650 m.
 - Animals take no role.
 - A save made with Foreman also opens without it. People then keep the last job list they had, so take their roles away first if you want the old lists back.
-- **Grog Machines and Hemp Processors:** for now, give whoever works there a Large Backpack. Without a backpack, a bug in MeitouClient 0.57 to 0.59.2 can leave them fetching water and putting it back, and nothing gets made. It also happens without mods, and a fix is on its way ([#4436](https://github.com/VlcekM/MeitouClient/issues/4436)).
+- **Grog Machines and Hemp Processors:** on MeitouClient 0.57 to 0.59.2, give whoever works there a Large Backpack. Without one, a bug in those versions can leave them fetching water and putting it back, and nothing gets made. MeitouClient 0.60.0 fixes it ([#4436](https://github.com/VlcekM/MeitouClient/issues/4436)).
 - Not tested on Windows or in multiplayer yet.
 
 ## Mod compatibility
@@ -78,13 +78,16 @@ Foreman doesn't need any other mods.
 
 | Mod | Works together? | |
 |---|---|---|
-| [Fiefdom](https://github.com/teppuM/Kenshi-Mods-by-Jame/tree/main/fiefdom) | Yes, from Foreman 0.1.1. Tested with Fiefdom 1.1.0 | Foreman runs your squads, and Fiefdom runs the town's residents. See below |
+| [Fiefdom](https://github.com/teppuM/Kenshi-Mods-by-Jame/tree/main/fiefdom) | Yes, from Foreman 0.1.1. Roles for residents need Foreman 0.2.0 and Fiefdom 1.3.0 | Foreman runs your squads and the residents you choose. See below |
 | Mods that add buildings | Should work | Foreman sorts machines by what they do. The rest are under **Other machines** |
 | Mods that give people jobs | Depends on the mod | Foreman rewrites the job list of anyone with a role. If another mod does the same, don't give those people a role |
 
 **Using Fiefdom:**
 
-- Residents don't show in Foreman. Someone who settles in a town gets their role back when they rejoin your squad.
+- **Put Foreman below Fiefdom in the mod list**, or press Arrange in the launcher. Above it, the game doesn't load Foreman.
+- To give a resident a role, first give them the job **Foreman** on Fiefdom's Work tab. They then show in the People tab, marked "town", and follow their role during their shift. Without a role they do nothing, and are paid all the same.
+- When you take that job away, they stay in the People tab as "Off shift" for up to two game days.
+- Other residents don't show in Foreman. Someone who settles in a town gets their role back when they rejoin your squad.
 - Stock limits count every storage at a base, Town stock included. When a limit pauses a job, residents stop doing it too.
 - If you use disposal boxes, leave **Haul to storage** empty, or your people may fill them.
 - If you want to take prisoners, leave **Throw out intruders** empty, or your people may carry them off first.
