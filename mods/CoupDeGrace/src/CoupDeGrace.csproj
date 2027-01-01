@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- PanelPatches names internals of the game. -->
+    <MeitouPublicized>true</MeitouPublicized>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Meitou.References" Version="$(MeitouOldestVersion)" />
+  </ItemGroup>
+</Project>

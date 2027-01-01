@@ -7,8 +7,8 @@ Each mod can function alone, but they are also designed to enhance each other. F
 | Mod | What it does | Status |
 |---|---|---|
 | [Foreman](mods/Foreman/README.md) | RimWorld-style job priorities: give people roles, and they find the jobs themselves | Released |
+| [Coup de Grâce](mods/CoupDeGrace/README.md) | Finish off downed enemies and neutrals from the right-click menu. The tough ones may wake up and fight, and your enemies may do the same to you | Released |
 | Advanced Stats | A second page in the Stats window: attack speed, damage, top speed, healing and more, with a detailed breakdown of everything influencing it | In development |
-| Coup De Grace | Finish off downed enemies and neutrals from the right-click menu. The tough ones may wake up and fight | In development |
 | Energy & Fatigue | Characters get tired and have to sleep: in beds, in bedrolls on the road, or on the ground | In development |
 | Reputation | Each faction judges how you treat people at your mercy. A hard name frightens squads and raiders off, but brings avengers from the great powers | In development |
 | Traits | Up to two traits for each of your people. Each makes them better at something and costs them something else | In development |
